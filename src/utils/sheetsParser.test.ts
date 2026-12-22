@@ -27,6 +27,7 @@ import {
   formatRelativeDelivery,
 } from './sheetsParser';
 import { DEFAULT_LOT_PINS, type LotPin } from '../data/lots';
+import { DEFAULT_BASE_CSV } from '../data/defaultBaseCsv';
 
 const SAMPLE_PINS: LotPin[] = [
   { id: 'Q1-01', code: 'Q1 · 01', block: 'Q1', number: 1, xPct: 11, yPct: 27, size: 'md', defaultPhase: 'Fase 3' },
@@ -351,5 +352,22 @@ test('DEFAULT_LOT_PINS contains all 145 unique units with non-overlapping Orygem
     }
   }
 });
+
+test('DEFAULT_BASE_CSV parses cleanly and binds all 145 Orygem units', () => {
+  const rows = parseCsvText(DEFAULT_BASE_CSV);
+  const mapping = detectColumnMapping(rows[0] ?? []);
+  assert.ok(mapping.unitId >= 0);
+  const units = parseSheetRows(rows, mapping, 0);
+  assert.equal(units.length, 145);
+  const { merged, matchedCount, unmatchedUnits } = mergeLotsWithUnits(DEFAULT_LOT_PINS, units);
+  assert.equal(matchedCount, 145);
+  assert.equal(unmatchedUnits.length, 0);
+  const stats = computeStats(merged);
+  assert.equal(stats.vendida, 107);
+  assert.equal(stats.disponivel, 32);
+  assert.equal(stats.bloqueada, 6);
+  assert.equal(stats.reservada, 0);
+});
+
 
 

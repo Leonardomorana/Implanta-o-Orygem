@@ -29,19 +29,24 @@ export const initAuth = (
   onAuthSuccess?: (user: User, token: string) => void,
   onAuthFailure?: () => void
 ) => {
-  return onAuthStateChanged(auth, (user: User | null) => {
-    if (user) {
-      if (cachedAccessToken) {
-        onAuthSuccess?.(user, cachedAccessToken);
-      } else if (!isSigningIn) {
+  try {
+    return onAuthStateChanged(auth, (user: User | null) => {
+      if (user) {
+        if (cachedAccessToken) {
+          onAuthSuccess?.(user, cachedAccessToken);
+        } else if (!isSigningIn) {
+          cachedAccessToken = null;
+          onAuthFailure?.();
+        }
+      } else {
         cachedAccessToken = null;
         onAuthFailure?.();
       }
-    } else {
-      cachedAccessToken = null;
-      onAuthFailure?.();
-    }
-  });
+    });
+  } catch {
+    onAuthFailure?.();
+    return () => {};
+  }
 };
 
 export const googleSignIn = async (): Promise<{

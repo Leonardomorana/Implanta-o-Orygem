@@ -16,7 +16,7 @@ export const SITE_PLAN_IMAGE = "/assets/aistudio/Gemini_Generated_Image__7__a4b0
 export const SITE_PLAN_WIDTH = 981;
 export const SITE_PLAN_HEIGHT = 1024;
 export const DEFAULT_SHEET_TAB = "Base Orygem";
-export const BASE_SHEET_CSV_URL = "/assets/aistudio/Base_Implanta__o_Orygem_2cc7d4ce";
+export const BASE_SHEET_CSV_URL = "/assets/aistudio/default_base.csv";
 
 const round2 = (v: number) => Math.round(v * 100) / 100;
 

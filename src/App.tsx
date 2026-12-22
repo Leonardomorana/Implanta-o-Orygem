@@ -19,6 +19,7 @@ import {
   type LotPin,
   type LotStatusKey,
 } from './data/lots';
+import { DEFAULT_BASE_CSV } from './data/defaultBaseCsv';
 import type {
   AppView,
   ColorByMode,
@@ -350,14 +351,32 @@ export default function App() {
     setIsLoadingSheet(true);
     setSheetError(null);
     try {
-      const response = await fetch(BASE_SHEET_CSV_URL, { cache: 'no-store' });
-      if (!response.ok) {
-        throw new Error('Não foi possível carregar a base Página3.');
+      let rows: string[][] = [];
+      try {
+        const response = await fetch(BASE_SHEET_CSV_URL, { cache: 'no-store' });
+        if (response.ok) {
+          const contentType = (response.headers.get('content-type') ?? '').toLowerCase();
+          const csvText = await response.text();
+          if (
+            !contentType.includes('text/html') &&
+            !/^\s*<!doctype|^\s*<html/i.test(csvText)
+          ) {
+            const parsed = parseCsvText(csvText);
+            if (parsed.length > 1 && detectColumnMapping(parsed[0] ?? []).unitId >= 0) {
+              rows = parsed;
+            }
+          }
+        }
+      } catch {
+        // Fall back to bundled CSV below
       }
-      const csvText = await response.text();
-      const rows = parseCsvText(csvText);
+
       if (rows.length === 0) {
-        throw new Error('A base Página3 está vazia.');
+        rows = parseCsvText(DEFAULT_BASE_CSV);
+      }
+
+      if (rows.length === 0) {
+        throw new Error('A base Orygem está vazia.');
       }
       setIsUsingBaseFile(true);
       setConnectionMode(null);
@@ -366,7 +385,7 @@ export default function App() {
       applyLoadedRows(rows, 0, null);
     } catch (err) {
       setSheetError(
-        err instanceof Error ? err.message : 'Erro ao carregar a base Página3.'
+        err instanceof Error ? err.message : 'Erro ao carregar a base Orygem.'
       );
     } finally {
       setIsLoadingSheet(false);
@@ -647,7 +666,7 @@ export default function App() {
     setAssetNotice(null);
     await saveCustomSitePlan(null);
     setCustomSitePlan(null);
-    setAssetNotice('Implantação padrão (Casa Tua) restaurada.');
+    setAssetNotice('Implantação padrão (Orygem) restaurada.');
   }, []);
 
   const handleUploadBaseFile = useCallback(
@@ -697,7 +716,7 @@ export default function App() {
     await saveCustomBaseFile(null);
     setCustomBaseFile(null);
     await loadBaseSheet();
-    setAssetNotice('Base padrão (Página3) restaurada.');
+    setAssetNotice('Base padrão (Base Orygem) restaurada.');
   }, [loadBaseSheet]);
 
   const handleImportPinsFromSheet = useCallback(async () => {
@@ -902,7 +921,7 @@ export default function App() {
               type="text"
               value={spreadsheetInput}
               onChange={(e) => setSpreadsheetInput(e.target.value)}
-              placeholder="Cole o link da planilha Google para sincronizar ao vivo (aba Página3)"
+              placeholder="Cole o link da planilha Google para sincronizar ao vivo"
               className="flex-1 min-w-0 rounded-md border border-slate-300 px-3 py-1.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900"
             />
             <button
@@ -1302,7 +1321,7 @@ export default function App() {
                   (customBaseFile && !connectionMode
                     ? customBaseFile.name
                     : isUsingBaseFile
-                    ? 'Base Implantação Casa Tua'
+                    ? 'Base Implantação Orygem'
                     : 'Planilha Google')}
                 {selectedTab && (!customBaseFile || connectionMode) ? ` · ${selectedTab}` : ''}
               </span>
