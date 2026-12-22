@@ -26,7 +26,7 @@ import {
   EMPTY_FILTERS,
   formatRelativeDelivery,
 } from './sheetsParser';
-import type { LotPin } from '../data/lots';
+import { DEFAULT_LOT_PINS, type LotPin } from '../data/lots';
 
 const SAMPLE_PINS: LotPin[] = [
   { id: 'Q1-01', code: 'Q1 · 01', block: 'Q1', number: 1, xPct: 11, yPct: 27, size: 'md', defaultPhase: 'Fase 3' },
@@ -314,4 +314,42 @@ test('buildPinsJsonExport, parseImportedPinsJson, and generateNextPinId work rel
   assert.equal(next.id, '3');
   assert.equal(next.number, 3);
 });
+
+test('DEFAULT_LOT_PINS contains all 145 unique units with non-overlapping Orygem coordinates', () => {
+  assert.equal(DEFAULT_LOT_PINS.length, 145);
+  const byNum = new Map(DEFAULT_LOT_PINS.map((p) => [p.number, p]));
+  for (let n = 1; n <= 145; n++) {
+    const pin = byNum.get(n);
+    assert.ok(pin, `Missing unit ${n}`);
+    assert.ok(pin.xPct > 10 && pin.xPct < 90, `xPct out of range for ${n}`);
+    assert.ok(pin.yPct > 10 && pin.yPct < 95, `yPct out of range for ${n}`);
+  }
+
+  // Verify snake ordering across columns (no inverted columns)
+  assert.ok(byNum.get(1)!.yPct < byNum.get(5)!.yPct);     // 1 top -> 5 bottom
+  assert.ok(byNum.get(12)!.yPct < byNum.get(6)!.yPct);    // 12 top -> 6 bottom
+  assert.ok(byNum.get(13)!.yPct < byNum.get(22)!.yPct);   // 13 top -> 22 bottom
+  assert.ok(byNum.get(37)!.yPct < byNum.get(23)!.yPct);   // 37 top -> 23 bottom
+  assert.ok(byNum.get(38)!.yPct < byNum.get(54)!.yPct);   // 38 top -> 54 bottom
+  assert.ok(byNum.get(71)!.yPct < byNum.get(55)!.yPct);   // 71 top -> 55 bottom
+  assert.ok(byNum.get(72)!.yPct < byNum.get(90)!.yPct);   // 72 top -> 90 bottom
+  assert.ok(byNum.get(91)!.yPct < byNum.get(96)!.yPct);   // 91 top -> 96 bottom
+  assert.ok(byNum.get(105)!.yPct < byNum.get(97)!.yPct);  // 105 top -> 97 bottom
+  assert.ok(byNum.get(106)!.yPct < byNum.get(114)!.yPct); // 106 top -> 114 bottom
+  assert.ok(byNum.get(122)!.yPct < byNum.get(115)!.yPct); // 122 top -> 115 bottom
+  assert.ok(byNum.get(123)!.yPct < byNum.get(130)!.yPct); // 123 top -> 130 bottom
+  assert.ok(byNum.get(138)!.yPct < byNum.get(131)!.yPct); // 138 top -> 131 bottom
+  assert.ok(byNum.get(139)!.yPct < byNum.get(145)!.yPct); // 139 top -> 145 bottom
+
+  // Ensure no two pins overlap within 1.5% distance
+  for (let i = 0; i < DEFAULT_LOT_PINS.length; i++) {
+    for (let j = i + 1; j < DEFAULT_LOT_PINS.length; j++) {
+      const a = DEFAULT_LOT_PINS[i];
+      const b = DEFAULT_LOT_PINS[j];
+      const dist = Math.hypot(a.xPct - b.xPct, a.yPct - b.yPct);
+      assert.ok(dist >= 1.7, `Pins ${a.id} and ${b.id} overlap (${dist.toFixed(2)}%)`);
+    }
+  }
+});
+
 

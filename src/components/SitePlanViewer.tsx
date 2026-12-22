@@ -362,10 +362,10 @@ export function SitePlanViewer({
               const displayId = getUnitDisplayId(lot);
               const pinWidthPct =
                 lot.pin.size === 'md'
-                  ? '2.4%'
+                  ? '1.85%'
                   : lot.pin.size === 'sm'
-                  ? '2.1%'
-                  : '1.8%';
+                  ? '1.65%'
+                  : '1.4%';
               const isUnlinked =
                 lot.status === 'sem_vinculo' && colorBy === 'disponibilidade';
               const isTransparentInFinancing =
@@ -462,7 +462,7 @@ export function SitePlanViewer({
                           ? '#0F172A'
                           : colors.text
                       }
-                      fontSize={pinLabel.length >= 3 ? '13' : '15'}
+                      fontSize={pinLabel.length >= 3 ? '10.5' : '12.5'}
                       fontWeight="700"
                       fontFamily="IBM Plex Mono, ui-monospace, monospace"
                     >
