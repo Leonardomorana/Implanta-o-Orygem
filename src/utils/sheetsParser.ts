@@ -96,14 +96,6 @@ export function buildPublicSheetCsvUrls(
   const gid = extractGidFromUrl(trimmed);
   const urls: string[] = [];
 
-  if (tabName?.trim()) {
-    urls.push(
-      `https://docs.google.com/spreadsheets/d/${encodeURIComponent(
-        spreadsheetId
-      )}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(tabName.trim())}`
-    );
-  }
-
   if (gid !== null) {
     urls.push(
       `https://docs.google.com/spreadsheets/d/${encodeURIComponent(
@@ -115,7 +107,21 @@ export function buildPublicSheetCsvUrls(
         spreadsheetId
       )}/export?format=csv&gid=${gid}`
     );
+    if (tabName?.trim()) {
+      urls.push(
+        `https://docs.google.com/spreadsheets/d/${encodeURIComponent(
+          spreadsheetId
+        )}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(tabName.trim())}`
+      );
+    }
   } else {
+    if (tabName?.trim()) {
+      urls.push(
+        `https://docs.google.com/spreadsheets/d/${encodeURIComponent(
+          spreadsheetId
+        )}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(tabName.trim())}`
+      );
+    }
     urls.push(
       `https://docs.google.com/spreadsheets/d/${encodeURIComponent(
         spreadsheetId
@@ -298,7 +304,7 @@ export function detectColumnMapping(headers: string[]): ColumnMapping {
   const financing = findBestHeader(
     headers,
     [
-      /\b(modelo de financiamento|financiamento|modalidade|pagamento|credito|linha|banco|financing|mcmv|sbpe|direto)\b/,
+      /\b(modelo de financiamento|financiamento|forma de pagamento|condicao de pagamento|modalidade|pagamento|parcelamento|credito|linha|banco|financing|mcmv|sbpe|direto|pgto)\b/,
     ],
     used
   );
@@ -306,7 +312,7 @@ export function detectColumnMapping(headers: string[]): ColumnMapping {
   const deliveryDate = findBestHeader(
     headers,
     [
-      /\b(data prevista|previsao de entrega|data de entrega|entrega contrato|entrega prevista|contrato|entrega|prazo|delivery|habite se)\b/,
+      /\b(data prevista|previsao de entrega|data de entrega|entrega contrato|entrega prevista|previsao|contrato|entrega|prazo|delivery|habite se)\b/,
     ],
     used
   );
@@ -324,6 +330,34 @@ export function detectColumnMapping(headers: string[]): ColumnMapping {
   );
 
   return { unitId, status, financing, deliveryDate, phase, block };
+}
+
+export function detectHeaderRowIndex(rows: string[][], maxScan = 10): number {
+  const limit = Math.min(rows.length, maxScan);
+  let bestIdx = 0;
+  let bestScore = -1;
+
+  for (let i = 0; i < limit; i += 1) {
+    const candidate = detectColumnMapping(rows[i] ?? []);
+    if (candidate.unitId < 0) continue;
+    const score = [
+      candidate.unitId,
+      candidate.status,
+      candidate.financing,
+      candidate.deliveryDate,
+      candidate.phase,
+      candidate.block,
+    ].filter((v) => v >= 0).length;
+    if (i === 0 && score >= 2) {
+      return 0;
+    }
+    if (score > bestScore) {
+      bestScore = score;
+      bestIdx = i;
+    }
+  }
+
+  return bestIdx;
 }
 
 export function normalizeStatus(raw: string): LotStatusKey {

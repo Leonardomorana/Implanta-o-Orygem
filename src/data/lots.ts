@@ -17,6 +17,8 @@ export const SITE_PLAN_WIDTH = 981;
 export const SITE_PLAN_HEIGHT = 1024;
 export const DEFAULT_SHEET_TAB = "Base Orygem";
 export const BASE_SHEET_CSV_URL = "/assets/aistudio/default_base.csv";
+export const DEFAULT_LIVE_SHEET_URL =
+  "https://docs.google.com/spreadsheets/d/10LBKbEBtw3QZJPQkRTdJ5mtk8HW8pTVu4Gi6cQsZPq4/edit?gid=1886557719#gid=1886557719";
 
 const round2 = (v: number) => Math.round(v * 100) / 100;
 

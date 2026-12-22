@@ -724,6 +724,16 @@ export function SitePlanViewer({
                   {hoveredLot.lot.deliveryDateDisplay}
                 </span>
               </div>
+              {Object.entries(hoveredLot.lot.unit?.extras ?? {})
+                .slice(0, 4)
+                .map(([key, value]) => (
+                  <div key={key} className="flex justify-between gap-3">
+                    <span className="truncate max-w-[95px]">{key}</span>
+                    <span className="font-medium text-slate-900 truncate max-w-[130px]">
+                      {value}
+                    </span>
+                  </div>
+                ))}
             </div>
           </div>
         )}

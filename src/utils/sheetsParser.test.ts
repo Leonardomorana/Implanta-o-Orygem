@@ -8,6 +8,7 @@ import {
   computeStats,
   detectColumnMapping,
   detectCoordinateColumns,
+  detectHeaderRowIndex,
   extractGidFromUrl,
   extractPinsFromRows,
   extractSheetUrlFromSearch,
@@ -231,9 +232,9 @@ test('isPublishedSheetUrl and buildPublicSheetCsvUrls support shared and publish
     'https://docs.google.com/spreadsheets/d/1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms/edit#gid=42';
   const urls = buildPublicSheetCsvUrls(sharedUrl, 'Disponibilidade');
   assert.equal(urls.length, 3);
-  assert.match(urls[0], /sheet=Disponibilidade/);
-  assert.match(urls[1], /gid=42/);
-  assert.match(urls[2], /export\?format=csv&gid=42/);
+  assert.match(urls[0], /gid=42/);
+  assert.match(urls[1], /export\?format=csv&gid=42/);
+  assert.match(urls[2], /sheet=Disponibilidade/);
 });
 
 test('parseCsvText handles BOM, quoted commas, escaped quotes, and multiline values', () => {
@@ -391,6 +392,22 @@ test('extractSheetUrlFromSearch and collectExtraHeaders handle Vercel query shar
   const exported = buildCsvExport(merged);
   assert.ok(exported.includes('Área (m²);Valor (R$)'));
   assert.ok(exported.includes('120;850.000'));
+});
+
+test('detectHeaderRowIndex finds the actual table header below title rows', () => {
+  const rows = [
+    ['TABELA DE VENDAS ORYGEM', '', '', ''],
+    ['Atualizada em 2026', '', '', ''],
+    ['Unidade', 'Situação', 'Forma de Pagamento', 'Previsão de Entrega'],
+    ['17', 'Vendida', 'Financiamento Chaves', '12/2027'],
+  ];
+  const idx = detectHeaderRowIndex(rows);
+  assert.equal(idx, 2);
+  const mapping = detectColumnMapping(rows[idx]);
+  const units = parseSheetRows(rows, mapping, idx);
+  assert.equal(units.length, 1);
+  assert.equal(units[0].financing, 'Financiamento Chaves');
+  assert.equal(units[0].deliveryDateDisplay, '12/2027');
 });
 
 

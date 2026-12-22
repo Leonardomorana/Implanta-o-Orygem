@@ -1,146 +1,146 @@
 export const DEFAULT_BASE_CSV = `Unidade,Situação,Financiamento,Fase,Previsão de Entrega Contratual
-1,Vendida,,Fase 1,
-2,Vendida,,Fase 1,
-3,Vendida,,Fase 1,
-4,Vendida,,Fase 1,
-5,Vendida,,Fase 1,
-6,Vendida,,Fase 1,
-7,Vendida,,Fase 1,
-8,Vendida,,Fase 1,
-9,Vendida,,Fase 1,
-10,Vendida,,Fase 1,
-11,Vendida,,Fase 1,
-12,Vendida,,Fase 1,
-13,Vendida,,Fase 1,
-14,Vendida,,Fase 1,
-15,Vendida,,Fase 1,
-16,Vendida,,Fase 1,
-17,Vendida,,Fase 1,
-18,Vendida,,Fase 1,
-19,Vendida,,Fase 1,
-20,Vendida,,Fase 1,
-21,Vendida,,Fase 1,
-22,Vendida,,Fase 1,
-23,Vendida,,Fase 1,
-24,Vendida,,Fase 1,
-25,Vendida,,Fase 1,
-26,Vendida,,Fase 1,
-27,Vendida,,Fase 1,
-28,Vendida,,Fase 1,
-29,Vendida,,Fase 1,
-30,Vendida,,Fase 2,
-31,Vendida,,Fase 2,
-32,Vendida,,Fase 2,
-33,Vendida,,Fase 2,
-34,Vendida,,Fase 2,
-35,Vendida,,Fase 2,
-36,Disponível,,Fase 2,
-37,Vendida,,Fase 2,
-38,Vendida,,Fase 2,
-39,Vendida,,Fase 2,
-40,Vendida,,Fase 2,
-41,Vendida,,Fase 2,
-42,Vendida,,Fase 2,
-43,Vendida,,Fase 2,
-44,Disponível,,Fase 2,
-45,Vendida,,Fase 2,
-46,Vendida,,Fase 2,
-47,Vendida,,Fase 2,
-48,Vendida,,Fase 2,
-49,Vendida,,Fase 1,
-50,Vendida,,Fase 1,
-51,Vendida,,Fase 1,
-52,Disponível,,Fase 1,
-53,Vendida,,Fase 1,
-54,Vendida,,Fase 1,
-55,Vendida,,Fase 2,
-56,Vendida,,Fase 2,
-57,Vendida,,Fase 2,
-58,Vendida,,Fase 2,
-59,Vendida,,Fase 2,
-60,Vendida,,Fase 2,
-61,Bloqueada,,Fase 2,
-62,Bloqueada,,Fase 2,
-63,Disponível,,Fase 2,
-64,Vendida,,Fase 2,
-65,Vendida,,Fase 2,
-66,Vendida,,Fase 2,
-67,Disponível,,Fase 2,
-68,Vendida,,Fase 2,
-69,Vendida,,Fase 2,
-70,Disponível,,Fase 2,
-71,Disponível,,Fase 2,
-72,Disponível,,Fase 2,
-73,Disponível,,Fase 2,
-74,Vendida,,Fase 2,
-75,Disponível,,Fase 2,
-76,Disponível,,Fase 2,
-77,Disponível,,Fase 2,
-78,Disponível,,Fase 2,
-79,Disponível,,Fase 2,
-80,Disponível,,Fase 2,
-81,Disponível,,Fase 2,
-82,Disponível,,Fase 2,
-83,Bloqueada,,Fase 2,
-84,Bloqueada,,Fase 2,
-85,Disponível,,Fase 2,
-86,Disponível,,Fase 2,
-87,Disponível,,Fase 2,
-88,Vendida,,Fase 2,
-89,Vendida,,Fase 2,
-90,Vendida,,Fase 2,
-91,Vendida,,Fase 1,
-92,Disponível,,Fase 1,
-93,Disponível,,Fase 1,
-94,Vendida,,Fase 1,
-95,Vendida,,Fase 1,
-96,Disponível,,Fase 1,
-97,Disponível,,Fase 1,
-98,Vendida,,Fase 1,
-99,Disponível,,Fase 1,
-100,Disponível,,Fase 1,
-101,Disponível,,Fase 1,
-102,Disponível,,Fase 1,
-103,Disponível,,Fase 1,
-104,Disponível,,Fase 1,
-105,Vendida,,Fase 1,
-106,Disponível,,Fase 1,
-107,Vendida,,Fase 1,
-108,Vendida,,Fase 1,
-109,Bloqueada,,Fase 1,
-110,Bloqueada,,Fase 1,
-111,Vendida,,Fase 1,
-112,Vendida,,Fase 1,
-113,Vendida,,Fase 1,
-114,Vendida,,Fase 1,
-115,Vendida,,Fase 1,
-116,Vendida,,Fase 1,
-117,Vendida,,Fase 1,
-118,Vendida,,Fase 1,
-119,Vendida,,Fase 1,
-120,Vendida,,Fase 1,
-121,Vendida,,Fase 1,
-122,Vendida,,Fase 1,
-123,Vendida,,Fase 1,
-124,Vendida,,Fase 1,
-125,Vendida,,Fase 1,
-126,Vendida,,Fase 1,
-127,Vendida,,Fase 1,
-128,Disponível,,Fase 1,
-129,Vendida,,Fase 1,
-130,Vendida,,Fase 1,
-131,Vendida,,Fase 1,
-132,Vendida,,Fase 1,
-133,Vendida,,Fase 1,
-134,Vendida,,Fase 1,
-135,Vendida,,Fase 1,
-136,Vendida,,Fase 1,
-137,Vendida,,Fase 1,
-138,Vendida,,Fase 1,
-139,Vendida,,Fase 1,
-140,Vendida,,Fase 1,
-141,Vendida,,Fase 1,
-142,Vendida,,Fase 1,
-143,Vendida,,Fase 1,
-144,Vendida,,Fase 1,
-145,Vendida,,Fase 1`;
+1,Vendida,Financiamento Imediato,Fase 1,31/07/2027
+2,Vendida,Financiamento Imediato,Fase 1,31/07/2027
+3,Vendida,Financiamento Imediato,Fase 1,31/07/2027
+4,Vendida,Financiamento Imediato,Fase 1,31/07/2027
+5,Vendida,Financiamento Imediato,Fase 1,31/07/2027
+6,Vendida,Financiamento chaves,Fase 1,31/07/2027
+7,Vendida,Financiamento Imediato,Fase 1,31/07/2027
+8,Vendida,Financiamento Imediato,Fase 1,31/07/2027
+9,Vendida,Financiamento Imediato,Fase 1,31/07/2027
+10,Vendida,Financiamento Imediato,Fase 1,31/07/2027
+11,Vendida,Financiamento Imediato,Fase 1,31/07/2027
+12,Vendida,Financiamento chaves,Fase 1,31/07/2027
+13,Vendida,Financiamento chaves,Fase 1,31/07/2027
+14,Vendida,Financiamento Imediato,Fase 1,31/07/2027
+15,Vendida,Financiamento Imediato,Fase 1,31/07/2027
+16,Vendida,Financiamento Imediato,Fase 1,31/07/2027
+17,Vendida,Financiamento Imediato,Fase 1,31/07/2027
+18,Vendida,Financiamento Imediato,Fase 1,31/07/2027
+19,Vendida,Financiamento Imediato,Fase 1,31/07/2027
+20,Vendida,Financiamento chaves,Fase 1,31/07/2027
+21,Vendida,Financiamento Imediato,Fase 1,31/07/2027
+22,Vendida,Financiamento Imediato,Fase 1,31/07/2027
+23,Vendida,Financiamento Imediato,Fase 1,31/07/2027
+24,Vendida,Financiamento Imediato,Fase 1,31/07/2027
+25,Vendida,Parcelamento direto,Fase 1,31/07/2027
+26,Vendida,Financiamento Imediato,Fase 1,31/07/2027
+27,Vendida,Financiamento chaves,Fase 1,31/07/2027
+28,Vendida,Financiamento chaves,Fase 1,31/07/2027
+29,Vendida,Financiamento chaves,Fase 1,31/07/2027
+30,Vendida,Financiamento chaves,Fase 2,31/01/2028
+31,Vendida,Financiamento chaves,Fase 2,31/01/2028
+32,Vendida,Financiamento chaves,Fase 2,31/01/2028
+33,Vendida,Financiamento chaves,Fase 2,31/01/2028
+34,Vendida,Financiamento Imediato,Fase 2,31/01/2028
+35,Vendida,Financiamento Imediato,Fase 2,31/01/2028
+36,Disponível,,Fase 2,31/01/2028
+37,Vendida,Parcelamento direto,Fase 2,31/01/2028
+38,Vendida,Financiamento chaves,Fase 2,31/01/2028
+39,Vendida,Financiamento chaves,Fase 2,31/01/2028
+40,Vendida,Financiamento chaves,Fase 2,31/01/2028
+41,Vendida,Financiamento Imediato,Fase 2,31/01/2028
+42,Vendida,Financiamento Imediato,Fase 2,31/01/2028
+43,Vendida,Financiamento chaves,Fase 2,31/01/2028
+44,Disponível,,Fase 2,31/01/2028
+45,Vendida,Financiamento Imediato,Fase 2,31/01/2028
+46,Vendida,Financiamento Imediato,Fase 2,31/01/2028
+47,Vendida,Financiamento chaves,Fase 2,31/01/2028
+48,Vendida,Financiamento chaves,Fase 2,31/01/2028
+49,Vendida,Financiamento Imediato,Fase 1,31/07/2027
+50,Vendida,Parcelamento direto,Fase 1,31/07/2027
+51,Vendida,Financiamento Imediato,Fase 1,31/07/2027
+52,Disponível,,Fase 1,31/07/2027
+53,Vendida,Financiamento Imediato,Fase 1,31/07/2027
+54,Vendida,Financiamento Imediato,Fase 1,31/07/2027
+55,Vendida,Financiamento chaves,Fase 2,31/01/2028
+56,Vendida,Financiamento chaves,Fase 2,31/01/2028
+57,Vendida,Financiamento chaves,Fase 2,31/01/2028
+58,Vendida,Financiamento Imediato,Fase 2,31/01/2028
+59,Vendida,Financiamento Imediato,Fase 2,31/01/2028
+60,Vendida,Financiamento Imediato,Fase 2,31/01/2028
+61,Bloqueada,,Fase 2,31/01/2028
+62,Bloqueada,,Fase 2,31/01/2028
+63,Disponível,,Fase 2,31/01/2028
+64,Vendida,Financiamento chaves,Fase 2,31/01/2028
+65,Vendida,Financiamento chaves,Fase 2,31/01/2028
+66,Vendida,Financiamento chaves,Fase 2,31/01/2028
+67,Disponível,,Fase 2,31/01/2028
+68,Vendida,Financiamento chaves,Fase 2,31/01/2028
+69,Vendida,Financiamento chaves,Fase 2,31/01/2028
+70,Disponível,,Fase 2,31/01/2028
+71,Disponível,,Fase 2,31/01/2028
+72,Disponível,,Fase 2,31/01/2028
+73,Disponível,,Fase 2,31/01/2028
+74,Vendida,Financiamento Imediato,Fase 2,31/01/2028
+75,Disponível,,Fase 2,31/01/2028
+76,Disponível,,Fase 2,31/01/2028
+77,Disponível,,Fase 2,31/01/2028
+78,Disponível,,Fase 2,31/01/2028
+79,Disponível,,Fase 2,31/01/2028
+80,Disponível,,Fase 2,31/01/2028
+81,Disponível,,Fase 2,31/01/2028
+82,Disponível,,Fase 2,31/01/2028
+83,Bloqueada,,Fase 2,31/01/2028
+84,Bloqueada,,Fase 2,31/01/2028
+85,Disponível,,Fase 2,31/01/2028
+86,Disponível,,Fase 2,31/01/2028
+87,Disponível,,Fase 2,31/01/2028
+88,Vendida,Financiamento chaves,Fase 2,31/01/2028
+89,Vendida,Financiamento Imediato,Fase 2,31/01/2028
+90,Vendida,Financiamento chaves,Fase 2,31/01/2028
+91,Vendida,Parcelamento direto,Fase 1,31/07/2027
+92,Disponível,,Fase 1,31/01/2028
+93,Disponível,,Fase 1,31/01/2028
+94,Vendida,Financiamento Imediato,Fase 1,31/07/2027
+95,Vendida,Financiamento chaves,Fase 1,31/07/2027
+96,Disponível,,Fase 1,31/01/2028
+97,Disponível,,Fase 1,31/01/2028
+98,Vendida,Financiamento chaves,Fase 1,31/07/2027
+99,Disponível,,Fase 1,31/01/2028
+100,Disponível,,Fase 1,31/01/2028
+101,Disponível,,Fase 1,31/01/2028
+102,Disponível,,Fase 1,31/01/2028
+103,Disponível,,Fase 1,31/01/2028
+104,Disponível,,Fase 1,31/01/2028
+105,Vendida,Financiamento chaves,Fase 1,31/07/2027
+106,Disponível,,Fase 1,31/07/2027
+107,Vendida,Financiamento chaves,Fase 1,31/07/2027
+108,Vendida,Financiamento Imediato,Fase 1,31/07/2027
+109,Bloqueada,,Fase 1,31/07/2027
+110,Bloqueada,,Fase 1,31/07/2027
+111,Vendida,Financiamento chaves,Fase 1,31/07/2027
+112,Vendida,Financiamento chaves,Fase 1,31/07/2027
+113,Vendida,Financiamento Imediato,Fase 1,31/07/2027
+114,Vendida,Financiamento Imediato,Fase 1,31/07/2027
+115,Vendida,Financiamento Imediato,Fase 1,31/07/2027
+116,Vendida,Financiamento Imediato,Fase 1,31/07/2027
+117,Vendida,Financiamento chaves,Fase 1,31/07/2027
+118,Vendida,Financiamento Imediato,Fase 1,31/07/2027
+119,Vendida,Financiamento chaves,Fase 1,31/07/2027
+120,Vendida,Financiamento Imediato,Fase 1,31/07/2027
+121,Vendida,Financiamento chaves,Fase 1,31/07/2027
+122,Vendida,Financiamento Imediato,Fase 1,31/07/2027
+123,Vendida,Financiamento Imediato,Fase 1,31/07/2027
+124,Vendida,Financiamento Imediato,Fase 1,31/07/2027
+125,Vendida,Financiamento Imediato,Fase 1,31/07/2027
+126,Vendida,Parcelamento direto,Fase 1,31/07/2027
+127,Vendida,Financiamento Imediato,Fase 1,31/07/2027
+128,Disponível,,Fase 1,31/07/2027
+129,Vendida,Financiamento Imediato,Fase 1,31/07/2027
+130,Vendida,Financiamento Imediato,Fase 1,31/07/2027
+131,Vendida,Financiamento Imediato,Fase 1,31/07/2027
+132,Vendida,Financiamento Imediato,Fase 1,31/07/2027
+133,Vendida,Financiamento chaves,Fase 1,31/07/2027
+134,Vendida,Parcelamento direto,Fase 1,31/07/2027
+135,Vendida,Financiamento Imediato,Fase 1,31/07/2027
+136,Vendida,Financiamento Imediato,Fase 1,31/07/2027
+137,Vendida,Financiamento Imediato,Fase 1,31/07/2027
+138,Vendida,Financiamento Imediato,Fase 1,31/07/2027
+139,Vendida,Financiamento Imediato,Fase 1,31/07/2027
+140,Vendida,Financiamento Imediato,Fase 1,31/07/2027
+141,Vendida,Parcelamento direto,Fase 1,31/07/2027
+142,Vendida,Financiamento Imediato,Fase 1,31/07/2027
+143,Vendida,Financiamento Imediato,Fase 1,31/07/2027
+144,Vendida,Financiamento chaves,Fase 1,31/07/2027
+145,Vendida,Financiamento Imediato,Fase 1,31/07/2027`;

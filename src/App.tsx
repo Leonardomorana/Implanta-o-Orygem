@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import {
   BASE_SHEET_CSV_URL,
+  DEFAULT_LIVE_SHEET_URL,
   DEFAULT_LOT_PINS,
   DEFAULT_SHEET_TAB,
   SITE_PLAN_HEIGHT,
@@ -36,6 +37,7 @@ import {
   buildPinsJsonExport,
   computeStats,
   detectColumnMapping,
+  detectHeaderRowIndex,
   EMPTY_FILTERS,
   extractGidFromUrl,
   extractPinsFromRows,
@@ -124,7 +126,10 @@ export default function App() {
     []
   );
   const initialExternalSheetUrl =
-    querySheetUrl || savedConfig?.spreadsheetInput || ENV_DEFAULT_SHEET_URL || '';
+    querySheetUrl ||
+    savedConfig?.spreadsheetInput ||
+    ENV_DEFAULT_SHEET_URL ||
+    DEFAULT_LIVE_SHEET_URL;
 
   const [spreadsheetInput, setSpreadsheetInput] = useState(initialExternalSheetUrl);
   const [connectionMode, setConnectionMode] = useState<ConnectionMode | null>(
@@ -226,18 +231,21 @@ export default function App() {
   const applyLoadedRows = useCallback(
     (
       rows: string[][],
-      preferredHeaderRow: number,
+      preferredHeaderRow?: number,
       preserveMapping?: ColumnMapping | null
     ) => {
       setRawRows(rows);
       setLastSyncedAt(new Date());
       if (rows.length > 0) {
-        const safeHeaderIdx = Math.min(preferredHeaderRow, rows.length - 1);
-        setHeaderRowIndex(safeHeaderIdx);
+        const autoHeaderIdx =
+          typeof preferredHeaderRow === 'number'
+            ? Math.min(preferredHeaderRow, rows.length - 1)
+            : detectHeaderRowIndex(rows);
+        setHeaderRowIndex(autoHeaderIdx);
         if (preserveMapping && preserveMapping.unitId >= 0) {
           setMapping(preserveMapping);
         } else {
-          setMapping(detectColumnMapping(rows[safeHeaderIdx] ?? []));
+          setMapping(detectColumnMapping(rows[autoHeaderIdx] ?? []));
         }
       }
     },
@@ -249,7 +257,7 @@ export default function App() {
       spreadsheetId: string,
       tabTitle: string,
       accessToken: string,
-      preferredHeaderRow: number,
+      preferredHeaderRow?: number,
       preserveMapping?: ColumnMapping | null
     ) => {
       const rows = await fetchSheetValues(spreadsheetId, tabTitle, accessToken);
@@ -279,10 +287,14 @@ export default function App() {
         return;
       }
 
-      const preferredHeaderRow = options?.preferredHeaderRow ?? 0;
+      const preferredHeaderRow = options?.preferredHeaderRow;
       const preserveMapping = options?.preserveMapping ?? null;
       const activeToken = options?.oauthToken ?? token;
-      const targetTab = options?.tabName?.trim() || DEFAULT_SHEET_TAB;
+      const explicitTabName =
+        options?.tabName?.trim() && options.tabName.trim() !== DEFAULT_SHEET_TAB
+          ? options.tabName.trim()
+          : undefined;
+      const targetTab = explicitTabName || DEFAULT_SHEET_TAB;
 
       setIsLoadingSheet(true);
       setSheetError(null);
@@ -290,12 +302,23 @@ export default function App() {
 
       try {
         // 1. Always try direct public/shared CSV access first (no login, never expires!)
-        const publicRows = await fetchPublicSheetValues(trimmed, targetTab);
+        const publicRows = await fetchPublicSheetValues(trimmed, explicitTabName);
         setConnectionMode('public');
         setMetadata(null);
         setIsUsingBaseFile(false);
-        setSelectedTab(targetTab);
+        setSelectedTab(explicitTabName ?? '');
         applyLoadedRows(publicRows, preferredHeaderRow, preserveMapping);
+        try {
+          if (trimmed !== DEFAULT_LIVE_SHEET_URL || querySheetUrl) {
+            const currentUrl = new URL(window.location.href);
+            if (currentUrl.searchParams.get('planilha') !== trimmed) {
+              currentUrl.searchParams.set('planilha', trimmed);
+              window.history.replaceState(null, '', currentUrl.toString());
+            }
+          }
+        } catch {
+          // ignore history errors in sandboxed frames
+        }
         return;
       } catch (publicErr) {
         // 2. If restricted/private and user has an active Google OAuth token, use Sheets API v4
@@ -449,6 +472,8 @@ export default function App() {
         });
       } else if (ENV_DEFAULT_SHEET_URL) {
         void connectSpreadsheet(ENV_DEFAULT_SHEET_URL);
+      } else if (DEFAULT_LIVE_SHEET_URL) {
+        void connectSpreadsheet(DEFAULT_LIVE_SHEET_URL);
       } else {
         void loadBaseSheet();
       }
@@ -722,13 +747,14 @@ export default function App() {
         setSheetError(null);
         setNeedsPrivateAuth(false);
         localStorage.removeItem(CONFIG_STORAGE_KEY);
-        applyLoadedRows(rows, 0, null);
-        const detectedMapping = detectColumnMapping(rows[0] ?? []);
-        const xyPins = extractPinsFromRows(rows, detectedMapping, 0);
+        const detectedHeaderIdx = detectHeaderRowIndex(rows);
+        applyLoadedRows(rows, detectedHeaderIdx, null);
+        const detectedMapping = detectColumnMapping(rows[detectedHeaderIdx] ?? []);
+        const xyPins = extractPinsFromRows(rows, detectedMapping, detectedHeaderIdx);
         setAssetNotice(
           xyPins.length > 0
-            ? `Base "${file.name}" carregada (${rows.length - 1} registros). Detectamos ${xyPins.length} pinos com coordenadas X/Y prontos para importar.`
-            : `Base "${file.name}" carregada (${rows.length - 1} registros).`
+            ? `Base "${file.name}" carregada (${Math.max(0, rows.length - 1 - detectedHeaderIdx)} registros). Detectamos ${xyPins.length} pinos com coordenadas X/Y prontos para importar.`
+            : `Base "${file.name}" carregada (${Math.max(0, rows.length - 1 - detectedHeaderIdx)} registros).`
         );
       } catch (err) {
         setAssetError(err instanceof Error ? err.message : 'Erro ao ler o arquivo de base.');

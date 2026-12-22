@@ -202,7 +202,9 @@ export function SheetConnectorPanel({
           </h1>
           <p className="text-sm text-slate-600 mt-1">
             Troque a imagem da implantação e carregue outra base em CSV/TSV (ou conecte um link
-            do Google Sheets abaixo). Tudo fica salvo neste navegador automaticamente.
+            do Google Sheets abaixo). As alterações ficam salvas neste navegador; para abrir sua
+            planilha Google diretamente no Vercel ou em outro aparelho, use{' '}
+            <strong className="font-medium text-slate-800">Copiar link com planilha</strong>.
           </p>
         </div>
 
