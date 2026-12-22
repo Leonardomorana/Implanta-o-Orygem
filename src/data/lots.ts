@@ -12,7 +12,7 @@ export interface LotPin {
   defaultPhase: string;
 }
 
-export const SITE_PLAN_IMAGE = "/assets/aistudio/Gemini_Generated_Image__7__a4b0f448.jpeg";
+export const SITE_PLAN_IMAGE = "/assets/aistudio/Gemini_Generated_Image__7__240c719e.jpeg";
 export const SITE_PLAN_WIDTH = 981;
 export const SITE_PLAN_HEIGHT = 1024;
 export const DEFAULT_SHEET_TAB = "Base Orygem";
@@ -20,7 +20,7 @@ export const BASE_SHEET_CSV_URL = "/assets/aistudio/default_base.csv";
 
 const round2 = (v: number) => Math.round(v * 100) / 100;
 
-// Calibrated default pins aligned with the numbered lots in Gemini_Generated_Image__7__a4b0f448.jpeg
+// Calibrated default pins aligned with the numbered lots in Gemini_Generated_Image__7__240c719e.jpeg
 export const DEFAULT_LOT_PINS: LotPin[] = [
   // Units 1-5: Far-right column east of Alameda Jacarandá (top to bottom: 001 -> 005)
   ...Array.from({ length: 5 }, (_, i) => {

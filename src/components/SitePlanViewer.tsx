@@ -1,5 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Maximize2, Move, Plus, ZoomIn, ZoomOut } from 'lucide-react';
+import {
+  Compass,
+  Maximize2,
+  Move,
+  Plus,
+  RotateCcw,
+  RotateCw,
+  ZoomIn,
+  ZoomOut,
+} from 'lucide-react';
 import {
   SITE_PLAN_HEIGHT,
   SITE_PLAN_IMAGE,
@@ -15,6 +24,13 @@ import {
   getUnitDisplayId,
   statusLabel,
 } from '../utils/sheetsParser';
+import {
+  clampStageTranslate,
+  clientPointToStagePercent,
+  computePointerAngleDeg,
+  normalizeAngleDeg,
+  shortestAngleDeltaDeg,
+} from '../utils/mapTransform';
 
 interface SitePlanViewerProps {
   lots: MergedLot[];
@@ -34,7 +50,7 @@ interface SitePlanViewerProps {
   onToggleAddPinMode: () => void;
 }
 
-const MIN_SCALE = 1;
+const MIN_SCALE = 0.5;
 const MAX_SCALE = 5;
 
 export function SitePlanViewer({
@@ -58,6 +74,9 @@ export function SitePlanViewer({
   const stageRef = useRef<HTMLDivElement>(null);
 
   const [scale, setScale] = useState(1);
+  const [rotationDeg, setRotationDeg] = useState(0);
+  const [isRotating, setIsRotating] = useState(false);
+  const [mouseRotateMode, setMouseRotateMode] = useState(false);
   const [translate, setTranslate] = useState({ x: 0, y: 0 });
   const [hoveredLot, setHoveredLot] = useState<{
     lot: MergedLot;
@@ -75,6 +94,14 @@ export function SitePlanViewer({
     moved: boolean;
   }>({ active: false, startX: 0, startY: 0, originX: 0, originY: 0, moved: false });
 
+  const rotateStateRef = useRef<{
+    active: boolean;
+    centerX: number;
+    centerY: number;
+    lastAngle: number;
+    moved: boolean;
+  }>({ active: false, centerX: 0, centerY: 0, lastAngle: 0, moved: false });
+
   const dragPinRef = useRef<{ pinId: string } | null>(null);
 
   const phaseColorMap = buildCategoryColorMap(lots.map((l) => l.phase));
@@ -83,17 +110,22 @@ export function SitePlanViewer({
   );
 
   const clampTranslate = useCallback(
-    (nx: number, ny: number, targetScale: number) => {
+    (nx: number, ny: number, targetScale: number, targetRotation = rotationDeg) => {
       const container = containerRef.current;
-      if (!container || targetScale <= 1) return { x: 0, y: 0 };
-      const maxX = (container.clientWidth * (targetScale - 1)) / 2 + 120;
-      const maxY = (container.clientHeight * (targetScale - 1)) / 2 + 120;
-      return {
-        x: Math.max(-maxX, Math.min(maxX, nx)),
-        y: Math.max(-maxY, Math.min(maxY, ny)),
-      };
+      const stage = stageRef.current;
+      if (!container || !stage) return { x: 0, y: 0 };
+      return clampStageTranslate({
+        nx,
+        ny,
+        containerWidth: container.clientWidth,
+        containerHeight: container.clientHeight,
+        stageWidth: stage.offsetWidth,
+        stageHeight: stage.offsetHeight,
+        scale: targetScale,
+        rotationDeg: targetRotation,
+      });
     },
-    []
+    [rotationDeg]
   );
 
   const zoomBy = useCallback(
@@ -107,8 +139,28 @@ export function SitePlanViewer({
     [clampTranslate]
   );
 
+  const rotateBy = useCallback(
+    (deltaDeg: number) => {
+      setRotationDeg((prev) => {
+        const next = prev + deltaDeg;
+        setTranslate((t) => clampTranslate(t.x, t.y, scale, next));
+        return next;
+      });
+    },
+    [clampTranslate, scale]
+  );
+
+  const setSliderRotation = useCallback(
+    (nextDeg: number) => {
+      setRotationDeg(nextDeg);
+      setTranslate((t) => clampTranslate(t.x, t.y, scale, nextDeg));
+    },
+    [clampTranslate, scale]
+  );
+
   const resetView = useCallback(() => {
     setScale(1);
+    setRotationDeg(0);
     setTranslate({ x: 0, y: 0 });
   }, []);
 
@@ -117,6 +169,15 @@ export function SitePlanViewer({
     if (!el) return;
     const handleWheel = (e: WheelEvent) => {
       e.preventDefault();
+      if (e.shiftKey) {
+        const step = e.deltaY < 0 ? -5 : 5;
+        setRotationDeg((prev) => {
+          const next = prev + step;
+          setTranslate((t) => clampTranslate(t.x, t.y, scale, next));
+          return next;
+        });
+        return;
+      }
       const factor = e.deltaY < 0 ? 0.35 : -0.35;
       setScale((prev) => {
         const next = Math.max(MIN_SCALE, Math.min(MAX_SCALE, +(prev + factor).toFixed(2)));
@@ -126,17 +187,57 @@ export function SitePlanViewer({
     };
     el.addEventListener('wheel', handleWheel, { passive: false });
     return () => el.removeEventListener('wheel', handleWheel);
-  }, [clampTranslate]);
+  }, [clampTranslate, scale]);
+
+  const projectClientToStage = useCallback(
+    (clientX: number, clientY: number) => {
+      const stage = stageRef.current;
+      if (!stage) return { xPct: 50, yPct: 50 };
+      const rect = stage.getBoundingClientRect();
+      return clientPointToStagePercent({
+        clientX,
+        clientY,
+        stageCenterX: rect.left + rect.width / 2,
+        stageCenterY: rect.top + rect.height / 2,
+        stageWidth: stage.offsetWidth,
+        stageHeight: stage.offsetHeight,
+        scale,
+        rotationDeg,
+      });
+    },
+    [scale, rotationDeg]
+  );
 
   const handleStagePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    if ((e.target as HTMLElement).closest('button[data-pin="true"]')) return;
-    if (calibrationMode && addPinMode && stageRef.current) {
-      const rect = stageRef.current.getBoundingClientRect();
-      const xPct = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
-      const yPct = Math.max(0, Math.min(100, ((e.clientY - rect.top) / rect.height) * 100));
-      onAddPin(+xPct.toFixed(2), +yPct.toFixed(2));
+    const isRightButton = e.button === 2;
+    if (!isRightButton && (e.target as HTMLElement).closest('button[data-pin="true"]')) {
       return;
     }
+    if (!isRightButton && calibrationMode && addPinMode && stageRef.current) {
+      const { xPct, yPct } = projectClientToStage(e.clientX, e.clientY);
+      onAddPin(xPct, yPct);
+      return;
+    }
+
+    const wantsMouseRotate =
+      isRightButton || (e.button === 0 && (mouseRotateMode || e.shiftKey));
+    if (wantsMouseRotate && stageRef.current) {
+      const rect = stageRef.current.getBoundingClientRect();
+      const centerX = rect.left + rect.width / 2;
+      const centerY = rect.top + rect.height / 2;
+      const startAngle = computePointerAngleDeg(e.clientX, e.clientY, centerX, centerY);
+      rotateStateRef.current = {
+        active: true,
+        centerX,
+        centerY,
+        lastAngle: startAngle,
+        moved: false,
+      };
+      setIsRotating(true);
+      e.currentTarget.setPointerCapture(e.pointerId);
+      return;
+    }
+
     panStateRef.current = {
       active: true,
       startX: e.clientX,
@@ -151,10 +252,25 @@ export function SitePlanViewer({
 
   const handleStagePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (dragPinRef.current && stageRef.current) {
-      const rect = stageRef.current.getBoundingClientRect();
-      const xPct = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
-      const yPct = Math.max(0, Math.min(100, ((e.clientY - rect.top) / rect.height) * 100));
-      onMovePin(dragPinRef.current.pinId, +xPct.toFixed(2), +yPct.toFixed(2));
+      const { xPct, yPct } = projectClientToStage(e.clientX, e.clientY);
+      onMovePin(dragPinRef.current.pinId, xPct, yPct);
+      return;
+    }
+
+    if (rotateStateRef.current.active) {
+      const { centerX, centerY, lastAngle } = rotateStateRef.current;
+      const dx = e.clientX - centerX;
+      const dy = e.clientY - centerY;
+      if (dx * dx + dy * dy < 64) return;
+      const currentAngle = computePointerAngleDeg(e.clientX, e.clientY, centerX, centerY);
+      const delta = shortestAngleDeltaDeg(lastAngle, currentAngle);
+      rotateStateRef.current.lastAngle = currentAngle;
+      rotateStateRef.current.moved = true;
+      setRotationDeg((prev) => {
+        const next = prev + delta;
+        setTranslate((t) => clampTranslate(t.x, t.y, scale, next));
+        return next;
+      });
       return;
     }
 
@@ -176,6 +292,14 @@ export function SitePlanViewer({
   const handleStagePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
     if (dragPinRef.current) {
       dragPinRef.current = null;
+      return;
+    }
+    if (rotateStateRef.current.active) {
+      rotateStateRef.current.active = false;
+      setIsRotating(false);
+      if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+        e.currentTarget.releasePointerCapture(e.pointerId);
+      }
       return;
     }
     if (panStateRef.current.active) {
@@ -267,7 +391,7 @@ export function SitePlanViewer({
           ))}
         </div>
 
-        <div className="flex items-center gap-1.5 shrink-0">
+        <div className="flex flex-wrap items-center gap-1.5 shrink-0">
           {calibrationMode && (
             <>
               <button
@@ -290,6 +414,70 @@ export function SitePlanViewer({
               )}
             </>
           )}
+
+          {/* 360-degree rotation controls */}
+          <div className="inline-flex items-center gap-1.5 pr-2 mr-1 border-r border-slate-200">
+            <button
+              type="button"
+              onClick={() => rotateBy(-90)}
+              aria-label="Girar 90° à esquerda"
+              title="Girar 90° à esquerda"
+              className="p-1.5 rounded-md border border-slate-200 text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer"
+            >
+              <RotateCcw className="w-4 h-4" />
+            </button>
+            <input
+              type="range"
+              min={0}
+              max={360}
+              step={1}
+              value={
+                rotationDeg >= 0 && rotationDeg <= 360
+                  ? rotationDeg
+                  : normalizeAngleDeg(rotationDeg)
+              }
+              onPointerDown={() => setIsRotating(true)}
+              onPointerUp={() => setIsRotating(false)}
+              onPointerCancel={() => setIsRotating(false)}
+              onBlur={() => setIsRotating(false)}
+              onChange={(e) => setSliderRotation(Number(e.target.value))}
+              aria-label="Girar implantação em graus (0° a 360°)"
+              className="w-20 sm:w-24 accent-slate-900 cursor-pointer"
+            />
+            <button
+              type="button"
+              onClick={() => setSliderRotation(0)}
+              title="Clique para zerar a rotação"
+              aria-label={`Rotação ${normalizeAngleDeg(rotationDeg)}°. Clique para zerar`}
+              className="font-mono text-xs tabular-nums text-slate-600 hover:text-slate-900 w-9 text-right cursor-pointer"
+            >
+              {normalizeAngleDeg(rotationDeg)}°
+            </button>
+            <button
+              type="button"
+              onClick={() => rotateBy(90)}
+              aria-label="Girar 90° à direita"
+              title="Girar 90° à direita"
+              className="p-1.5 rounded-md border border-slate-200 text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer"
+            >
+              <RotateCw className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setMouseRotateMode((prev) => !prev)}
+              aria-pressed={mouseRotateMode}
+              title="Ativar giro 360° ao arrastar com o mouse (ou use botão direito / Shift + arraste)"
+              className={`inline-flex items-center gap-1 px-2 py-1.5 rounded-md border text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                mouseRotateMode
+                  ? 'border-slate-900 bg-slate-900 text-white'
+                  : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+              }`}
+            >
+              <Compass className="w-3.5 h-3.5" aria-hidden="true" />
+              Mouse 360°
+            </button>
+          </div>
+
           <span className="font-mono text-xs tabular-nums text-slate-500 w-11 text-right mr-1">
             {Math.round(scale * 100)}%
           </span>
@@ -323,25 +511,36 @@ export function SitePlanViewer({
         </div>
       </div>
 
-      {/* Pan/Zoom Viewport */}
+      {/* Pan/Zoom/Rotate Viewport */}
       <div
         ref={containerRef}
+        onContextMenu={(e) => e.preventDefault()}
         onPointerDown={handleStagePointerDown}
         onPointerMove={handleStagePointerMove}
         onPointerUp={handleStagePointerUp}
         onPointerLeave={handleStagePointerUp}
-        className={`relative flex-1 min-h-[380px] lg:min-h-[500px] bg-white overflow-hidden select-none flex items-center justify-center ${
-          calibrationMode ? 'cursor-crosshair' : isPanning ? 'cursor-grabbing' : 'cursor-grab'
+        className={`relative flex-1 min-h-[320px] lg:min-h-[420px] bg-slate-50/40 overflow-hidden select-none flex items-center justify-center ${
+          calibrationMode
+            ? 'cursor-crosshair'
+            : isPanning || isRotating
+            ? 'cursor-grabbing'
+            : 'cursor-grab'
         }`}
       >
         <div
           ref={stageRef}
-          className="relative w-full max-w-full"
+          data-testid="site-plan-stage"
+          data-rotation={normalizeAngleDeg(rotationDeg)}
+          className="relative max-w-full"
           style={{
+            width: `min(100%, calc(58vh * ${imageWidth} / ${imageHeight}))`,
             aspectRatio: `${imageWidth} / ${imageHeight}`,
-            transform: `translate3d(${translate.x}px, ${translate.y}px, 0) scale(${scale})`,
+            transform: `translate3d(${translate.x}px, ${translate.y}px, 0) scale(${scale}) rotate(${rotationDeg}deg)`,
             transformOrigin: 'center center',
-            transition: isPanning || dragPinRef.current ? 'none' : 'transform 160ms cubic-bezier(0.16, 1, 0.3, 1)',
+            transition:
+              isPanning || dragPinRef.current || isRotating
+                ? 'none'
+                : 'transform 160ms cubic-bezier(0.16, 1, 0.3, 1)',
           }}
         >
           <img
@@ -435,11 +634,14 @@ export function SitePlanViewer({
                       : colors.border,
                     opacity: pinOpacity,
                     transform: isSelected
-                      ? 'translate(-50%, -50%) scale(1.45)'
-                      : 'translate(-50%, -50%)',
+                      ? `translate(-50%, -50%) rotate(${-rotationDeg}deg) scale(1.45)`
+                      : `translate(-50%, -50%) rotate(${-rotationDeg}deg)`,
+                    transition: isRotating
+                      ? 'opacity 150ms'
+                      : 'transform 160ms cubic-bezier(0.16, 1, 0.3, 1), opacity 150ms',
                     zIndex: isSelected ? 30 : isTransparentInFinancing ? 2 : isMatched ? 10 : 1,
                   }}
-                  className={`absolute rounded-full border transition-[transform,opacity] duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 cursor-pointer flex items-center justify-center overflow-hidden p-0 ${
+                  className={`absolute rounded-full border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 cursor-pointer flex items-center justify-center overflow-hidden p-0 ${
                     isTransparentInFinancing && !isSelected ? 'shadow-none' : 'shadow-xs'
                   } ${
                     isSelected ? 'ring-2 ring-white ring-offset-1 ring-offset-slate-900' : ''
@@ -528,7 +730,7 @@ export function SitePlanViewer({
       </div>
 
       <div className="px-4 py-2 border-t border-slate-200 bg-slate-50/70 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
-        <span>Use a roda do mouse para ampliar e arraste para navegar pela implantação.</span>
+        <span>Arraste para mover, segure o botão direito (ou Mouse 360° / Shift + arraste) para girar e use a roda para ampliar.</span>
         <span className="font-mono tabular-nums">
           {matchedIds.size} de {lots.length} unidades visíveis
         </span>
