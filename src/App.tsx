@@ -39,6 +39,7 @@ import {
   EMPTY_FILTERS,
   extractGidFromUrl,
   extractPinsFromRows,
+  extractSheetUrlFromSearch,
   extractSpreadsheetId,
   filterLots,
   generateNextPinId,
@@ -81,6 +82,13 @@ const DEFAULT_MAPPING: ColumnMapping = {
   block: -1,
 };
 
+const INITIAL_BASE_ROWS = parseCsvText(DEFAULT_BASE_CSV);
+const INITIAL_BASE_MAPPING = detectColumnMapping(INITIAL_BASE_ROWS[0] ?? []);
+const ENV_DEFAULT_SHEET_URL = String(
+  (import.meta as ImportMeta & { env?: Record<string, string | undefined> }).env
+    ?.VITE_DEFAULT_SHEET_URL ?? ''
+).trim();
+
 function loadSavedConfig(): SavedSheetConfig | null {
   try {
     const raw = localStorage.getItem(CONFIG_STORAGE_KEY);
@@ -108,9 +116,17 @@ export default function App() {
   const [isLoggingIn, setIsLoggingIn] = useState(false);
 
   const savedConfig = useMemo(() => loadSavedConfig(), []);
-  const [spreadsheetInput, setSpreadsheetInput] = useState(
-    savedConfig?.spreadsheetInput ?? ''
+  const querySheetUrl = useMemo(
+    () =>
+      typeof window !== 'undefined'
+        ? extractSheetUrlFromSearch(window.location.search)
+        : null,
+    []
   );
+  const initialExternalSheetUrl =
+    querySheetUrl || savedConfig?.spreadsheetInput || ENV_DEFAULT_SHEET_URL || '';
+
+  const [spreadsheetInput, setSpreadsheetInput] = useState(initialExternalSheetUrl);
   const [connectionMode, setConnectionMode] = useState<ConnectionMode | null>(
     savedConfig?.connectionMode ?? null
   );
@@ -122,17 +138,17 @@ export default function App() {
     savedConfig?.headerRowIndex ?? 0
   );
   const [mapping, setMapping] = useState<ColumnMapping>(
-    savedConfig?.mapping ?? DEFAULT_MAPPING
+    savedConfig?.mapping ?? INITIAL_BASE_MAPPING
   );
   const [autoRefreshSec, setAutoRefreshSec] = useState<0 | 60 | 300>(
     savedConfig?.autoRefreshSec ?? 60
   );
-  const [rawRows, setRawRows] = useState<string[][]>([]);
-  const [isUsingBaseFile, setIsUsingBaseFile] = useState(false);
+  const [rawRows, setRawRows] = useState<string[][]>(() => INITIAL_BASE_ROWS);
+  const [isUsingBaseFile, setIsUsingBaseFile] = useState(() => !initialExternalSheetUrl);
   const [isLoadingSheet, setIsLoadingSheet] = useState(false);
   const [sheetError, setSheetError] = useState<string | null>(null);
   const [needsPrivateAuth, setNeedsPrivateAuth] = useState(false);
-  const [lastSyncedAt, setLastSyncedAt] = useState<Date | null>(null);
+  const [lastSyncedAt, setLastSyncedAt] = useState<Date | null>(() => new Date());
 
   const [activeView, setActiveView] = useState<AppView>('mapa');
   const [colorBy, setColorBy] = useState<ColorByMode>('disponibilidade');
@@ -362,7 +378,12 @@ export default function App() {
             !/^\s*<!doctype|^\s*<html/i.test(csvText)
           ) {
             const parsed = parseCsvText(csvText);
-            if (parsed.length > 1 && detectColumnMapping(parsed[0] ?? []).unitId >= 0) {
+            const parsedMapping = detectColumnMapping(parsed[0] ?? []);
+            if (
+              parsed.length > 1 &&
+              parsedMapping.unitId >= 0 &&
+              parseSheetRows(parsed, parsedMapping, 0).length > 0
+            ) {
               rows = parsed;
             }
           }
@@ -372,7 +393,7 @@ export default function App() {
       }
 
       if (rows.length === 0) {
-        rows = parseCsvText(DEFAULT_BASE_CSV);
+        rows = INITIAL_BASE_ROWS;
       }
 
       if (rows.length === 0) {
@@ -392,7 +413,7 @@ export default function App() {
     }
   }, [applyLoadedRows]);
 
-  // Hydrate saved custom site plan / base file / pins from IndexedDB, then fall back to saved Google Sheet or bundled Página3 base
+  // Hydrate saved custom site plan / base file / pins from IndexedDB, then fall back to query/saved/env Google Sheet or bundled Base Orygem
   useEffect(() => {
     if (didAutoConnectRef.current) return;
     didAutoConnectRef.current = true;
@@ -403,6 +424,10 @@ export default function App() {
       }
       if (workspace.customPins !== null) {
         setCustomPins(workspace.customPins);
+      }
+      if (querySheetUrl) {
+        void connectSpreadsheet(querySheetUrl);
+        return;
       }
       if (workspace.baseFile) {
         setCustomBaseFile(workspace.baseFile);
@@ -422,11 +447,13 @@ export default function App() {
           preferredHeaderRow: savedConfig.headerRowIndex,
           preserveMapping: savedConfig.mapping,
         });
+      } else if (ENV_DEFAULT_SHEET_URL) {
+        void connectSpreadsheet(ENV_DEFAULT_SHEET_URL);
       } else {
         void loadBaseSheet();
       }
     })();
-  }, [savedConfig, connectSpreadsheet, loadBaseSheet, applyLoadedRows]);
+  }, [querySheetUrl, savedConfig, connectSpreadsheet, loadBaseSheet, applyLoadedRows]);
 
   // Auto-refresh interval keeps data continuously synchronized
   useEffect(() => {

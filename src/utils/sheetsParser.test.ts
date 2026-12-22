@@ -4,11 +4,13 @@ import {
   buildCsvExport,
   buildPinsJsonExport,
   buildPublicSheetCsvUrls,
+  collectExtraHeaders,
   computeStats,
   detectColumnMapping,
   detectCoordinateColumns,
   extractGidFromUrl,
   extractPinsFromRows,
+  extractSheetUrlFromSearch,
   extractSpreadsheetId,
   filterLots,
   generateNextPinId,
@@ -368,6 +370,29 @@ test('DEFAULT_BASE_CSV parses cleanly and binds all 145 Orygem units', () => {
   assert.equal(stats.bloqueada, 6);
   assert.equal(stats.reservada, 0);
 });
+
+test('extractSheetUrlFromSearch and collectExtraHeaders handle Vercel query sharing and dynamic columns', () => {
+  const sheetUrl = 'https://docs.google.com/spreadsheets/d/1AbCdEfGhIjKlMnOpQrStUvWxYz1234567890/edit#gid=0';
+  assert.equal(
+    extractSheetUrlFromSearch(`?planilha=${encodeURIComponent(sheetUrl)}`),
+    sheetUrl
+  );
+  assert.equal(extractSheetUrlFromSearch('?planilha=invalid'), null);
+  assert.equal(extractSheetUrlFromSearch(''), null);
+
+  const rows = [
+    ['Unidade', 'Situação', 'Fase', 'Área (m²)', 'Valor (R$)'],
+    ['1', 'Disponível', 'Fase 1', '120', '850.000'],
+  ];
+  const mapping = detectColumnMapping(rows[0]);
+  const units = parseSheetRows(rows, mapping, 0);
+  const { merged } = mergeLotsWithUnits([DEFAULT_LOT_PINS[0]], units);
+  assert.deepEqual(collectExtraHeaders(merged), ['Área (m²)', 'Valor (R$)']);
+  const exported = buildCsvExport(merged);
+  assert.ok(exported.includes('Área (m²);Valor (R$)'));
+  assert.ok(exported.includes('120;850.000'));
+});
+
 
 
 

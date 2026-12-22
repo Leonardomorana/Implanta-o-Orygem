@@ -1,7 +1,12 @@
 import { useMemo, useState } from 'react';
 import { ArrowDown, ArrowUp, ArrowUpDown, Download, MapPin } from 'lucide-react';
 import type { MergedLot } from '../types/implantacao';
-import { buildCsvExport, getUnitDisplayId, statusLabel } from '../utils/sheetsParser';
+import {
+  buildCsvExport,
+  collectExtraHeaders,
+  getUnitDisplayId,
+  statusLabel,
+} from '../utils/sheetsParser';
 import { STATUS_VISUALS } from '../utils/visualStyles';
 
 interface UnitsTableProps {
@@ -25,6 +30,8 @@ export function UnitsTable({ lots, selectedId, onLocateOnMap }: UnitsTableProps)
       setSortDir('asc');
     }
   };
+
+  const extraHeaders = useMemo(() => collectExtraHeaders(lots), [lots]);
 
   const sortedLots = useMemo(() => {
     const dir = sortDir === 'asc' ? 1 : -1;
@@ -150,6 +157,11 @@ export function UnitsTable({ lots, selectedId, onLocateOnMap }: UnitsTableProps)
                     {renderSortIcon('deliveryDate')}
                   </button>
                 </th>
+                {extraHeaders.map((header) => (
+                  <th key={header} className="py-2.5 px-3 whitespace-nowrap">
+                    {header}
+                  </th>
+                ))}
                 <th className="py-2.5 pl-3 pr-5 text-right whitespace-nowrap">Mapa</th>
               </tr>
             </thead>
@@ -186,6 +198,11 @@ export function UnitsTable({ lots, selectedId, onLocateOnMap }: UnitsTableProps)
                     <td className="py-2.5 px-3 whitespace-nowrap font-mono tabular-nums text-slate-800">
                       {lot.deliveryDateDisplay}
                     </td>
+                    {extraHeaders.map((header) => (
+                      <td key={header} className="py-2.5 px-3 whitespace-nowrap text-slate-700">
+                        {lot.unit?.extras?.[header] || '—'}
+                      </td>
+                    ))}
                     <td className="py-2.5 pl-3 pr-5 text-right whitespace-nowrap">
                       <button
                         type="button"

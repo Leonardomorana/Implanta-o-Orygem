@@ -57,6 +57,19 @@ export function extractGidFromUrl(input: string): number | null {
   return Number.isFinite(parsed) ? parsed : null;
 }
 
+export function extractSheetUrlFromSearch(search: string): string | null {
+  if (!search) return null;
+  try {
+    const params = new URLSearchParams(search.startsWith('?') ? search : `?${search}`);
+    const raw = params.get('planilha') ?? params.get('sheet') ?? '';
+    const trimmed = raw.trim();
+    if (!trimmed) return null;
+    return extractSpreadsheetId(trimmed) ? trimmed : null;
+  } catch {
+    return null;
+  }
+}
+
 export function buildPublicSheetCsvUrls(
   input: string,
   tabName?: string
@@ -826,7 +839,23 @@ export function getShortUnitNumber(lot: MergedLot): string {
   return String(lot.pin.number).padStart(2, '0');
 }
 
+export function collectExtraHeaders(lots: MergedLot[]): string[] {
+  const seen = new Set<string>();
+  const headers: string[] = [];
+  for (const lot of lots) {
+    if (!lot.unit?.extras) continue;
+    for (const key of Object.keys(lot.unit.extras)) {
+      if (!seen.has(key)) {
+        seen.add(key);
+        headers.push(key);
+      }
+    }
+  }
+  return headers;
+}
+
 export function buildCsvExport(lots: MergedLot[]): string {
+  const extraHeaders = collectExtraHeaders(lots);
   const header = [
     'Unidade (Mapa)',
     'ID Planilha',
@@ -835,6 +864,7 @@ export function buildCsvExport(lots: MergedLot[]): string {
     'Situação',
     'Modelo de Financiamento',
     'Data Prevista de Entrega (Contrato)',
+    ...extraHeaders,
   ];
   const rows = lots.map((lot) => [
     lot.pin.id,
@@ -844,6 +874,7 @@ export function buildCsvExport(lots: MergedLot[]): string {
     lot.unit?.statusRaw || statusLabel(lot.status),
     lot.financing || '—',
     lot.deliveryDateDisplay,
+    ...extraHeaders.map((key) => lot.unit?.extras?.[key] ?? ''),
   ]);
 
   return [header, ...rows]

@@ -158,6 +158,7 @@ export function SheetConnectorPanel({
   onImportPinsJson,
 }: SheetConnectorPanelProps) {
   const [copiedTemplate, setCopiedTemplate] = useState(false);
+  const [copiedShareLink, setCopiedShareLink] = useState(false);
   const [manualTabDraft, setManualTabDraft] = useState(selectedTab);
   const planFileInputRef = useRef<HTMLInputElement>(null);
   const baseFileInputRef = useRef<HTMLInputElement>(null);
@@ -175,6 +176,19 @@ export function SheetConnectorPanel({
       setTimeout(() => setCopiedTemplate(false), 2000);
     } catch {
       setCopiedTemplate(false);
+    }
+  };
+
+  const handleCopyShareLink = async () => {
+    if (!spreadsheetInput.trim()) return;
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.set('planilha', spreadsheetInput.trim());
+      await navigator.clipboard.writeText(url.toString());
+      setCopiedShareLink(true);
+      setTimeout(() => setCopiedShareLink(false), 2500);
+    } catch {
+      setCopiedShareLink(false);
     }
   };
 
@@ -224,7 +238,7 @@ export function SheetConnectorPanel({
                 <p className="text-xs text-slate-500 mt-0.5 truncate">
                   {customSitePlan
                     ? `${customSitePlan.name} (${customSitePlan.width}×${customSitePlan.height}px)`
-                    : 'Padrão (Casa Tua — 4958×2585px)'}
+                    : 'Padrão (Orygem — 981×1024px)'}
                 </p>
                 <p className="text-[11px] text-slate-400 mt-1">PNG, JPG ou WebP</p>
               </div>
@@ -277,7 +291,7 @@ export function SheetConnectorPanel({
                   {customBaseFile && connectionMode !== 'public' && connectionMode !== 'oauth'
                     ? `${customBaseFile.name} (${Math.max(0, rawRows.length - 1)} linhas)`
                     : isUsingBaseFile
-                    ? 'Padrão (Base Implantação Casa Tua — Página3)'
+                    ? 'Padrão (Base Implantação Orygem)'
                     : metadata?.title || 'Google Sheets conectado'}
                 </p>
                 <p className="text-[11px] text-slate-400 mt-1">
@@ -327,7 +341,7 @@ export function SheetConnectorPanel({
             <span>
               <strong className="font-mono tabular-nums text-slate-900">{totalPins}</strong>{' '}
               {totalPins === 1 ? 'pino configurado' : 'pinos configurados'}
-              {hasCustomPins ? ' (lista personalizada)' : ' (padrão Casa Tua)'}
+              {hasCustomPins ? ' (lista personalizada)' : ' (padrão Orygem)'}
             </span>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -411,18 +425,39 @@ export function SheetConnectorPanel({
             </p>
           </div>
           {(hasConnectedData || metadata) && (
-            <button
-              type="button"
-              onClick={onSyncNow}
-              disabled={isLoading}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md border border-slate-200 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50 transition-colors cursor-pointer whitespace-nowrap"
-            >
-              <RefreshCw
-                className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`}
-                aria-hidden="true"
-              />
-              Atualizar agora
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              {spreadsheetInput.trim() && (
+                <button
+                  type="button"
+                  onClick={handleCopyShareLink}
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md border border-slate-200 text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  {copiedShareLink ? (
+                    <>
+                      <Check className="w-3.5 h-3.5 text-emerald-600" aria-hidden="true" />
+                      Link copiado
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="w-3.5 h-3.5" aria-hidden="true" />
+                      Copiar link com planilha
+                    </>
+                  )}
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={onSyncNow}
+                disabled={isLoading}
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md border border-slate-200 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50 transition-colors cursor-pointer whitespace-nowrap"
+              >
+                <RefreshCw
+                  className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`}
+                  aria-hidden="true"
+                />
+                Atualizar agora
+              </button>
+            </div>
           )}
         </div>
 
@@ -547,7 +582,7 @@ export function SheetConnectorPanel({
                   : customBaseFile && !connectionMode
                   ? `Arquivo local carregado (${customBaseFile.name})`
                   : isUsingBaseFile
-                  ? 'Base local carregada (aba Página3)'
+                  ? 'Base padrão carregada (Base Orygem)'
                   : 'Conectada via link direto (sem login)'}
               </div>
               <h2 className="font-display text-lg font-semibold text-slate-900 mt-0.5">
@@ -555,7 +590,7 @@ export function SheetConnectorPanel({
                   (customBaseFile && !connectionMode
                     ? customBaseFile.name
                     : isUsingBaseFile
-                    ? 'Base Implantação Casa Tua'
+                    ? 'Base Implantação Orygem'
                     : 'Planilha Google')}
               </h2>
               <div className="text-xs text-slate-500 mt-1 flex flex-wrap items-center gap-2 font-mono tabular-nums">
@@ -622,7 +657,7 @@ export function SheetConnectorPanel({
                     type="text"
                     value={manualTabDraft}
                     onChange={(e) => setManualTabDraft(e.target.value)}
-                    placeholder="Página3"
+                    placeholder="Base Orygem"
                     className="flex-1 min-w-0 rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900"
                   />
                   <button
@@ -768,7 +803,7 @@ export function SheetConnectorPanel({
               </h3>
               <p className="text-xs text-slate-500 mb-3">
                 Esses códigos existem na planilha, mas não corresponderam a nenhuma unidade
-                padrão (1 a 210). Ative &ldquo;Calibrar pinos&rdquo; no mapa para vincular
+                padrão (1 a 145). Ative &ldquo;Calibrar pinos&rdquo; no mapa para vincular
                 qualquer pino ao número exato da planilha.
               </p>
               <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs font-mono text-slate-700 max-h-28 overflow-y-auto">
