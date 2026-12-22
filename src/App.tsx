@@ -950,7 +950,7 @@ export default function App() {
       </header>
 
       <main className="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 py-5 space-y-5">
-        {/* Inline quick-connect bar when using local Página3 base (no live URL yet) */}
+        {/* Inline quick-connect bar when using local Base Orygem (no live URL yet) */}
         {!hasLiveGoogleSheet && activeView !== 'planilha' && (
           <form
             onSubmit={(e) => {
